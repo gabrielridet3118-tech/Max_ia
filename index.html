@@ -17,9 +17,12 @@ h1,h2{font-family:ui-serif,"New York",Georgia,serif;font-weight:600;margin:0}
 small{color:var(--doux);display:block}
 aside{width:280px;background:var(--carte);padding:20px 14px;display:flex;flex-direction:column;gap:12px}
 #liste{flex:1;overflow-y:auto}
-#liste button{display:block;width:100%;text-align:left;background:none;border-radius:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#liste button.actif{background:var(--haut)}
+.ligne{display:flex;align-items:center;border-radius:14px}.ligne.actif{background:var(--haut)}
+#liste .nom{flex:1;min-width:0;text-align:left;background:none;border-radius:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mini{background:none;padding:4px 6px;flex:none}
+#cherche,dialog input,#bot select,#bot textarea{width:100%;background:var(--haut);border:0;border-radius:12px;padding:8px 12px}
 .bas{display:flex;justify-content:space-between}
+.export{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.export button{padding:4px 10px}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 header{display:flex;gap:10px;align-items:center;padding:12px}
 #titre{flex:1;text-align:center;color:var(--doux);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -32,10 +35,29 @@ header{display:flex;gap:10px;align-items:center;padding:12px}
 .accueil h2{font-size:1.9rem;line-height:1.25;margin:14px 0 22px}
 .accueil button{margin:4px;border:1px solid var(--trait);background:var(--carte)}
 pre{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:14px;overflow-x:auto;font-size:.85em}
-.outils{display:flex;gap:8px}
+.outils{display:flex;gap:8px;flex-wrap:wrap}
+#jauge{display:block;width:100%;max-width:780px;margin:0 auto;padding:0 14px 4px;background:none;border-radius:0;text-align:center}
+#jauge .rail{display:block;height:6px;background:var(--haut);border-radius:9px;overflow:hidden}
+#j_barre{display:block;height:100%;width:0;background:var(--bleu)}
+#j_texte{display:block;font-size:.8em;color:var(--doux)}
+.bas-niveau #j_barre{background:#e5484d}.bas-niveau #j_texte{color:#e5484d;font-weight:600}
+#env.stop{background:#e5484d;color:#fff}
+[aria-pressed=true]{background:var(--bleu);color:var(--fond)}
+#joints{display:flex;flex-wrap:wrap;gap:6px}
+.puce{display:flex;align-items:center;gap:4px;background:var(--haut);border-radius:12px;padding:2px 6px;max-width:100%;overflow-wrap:anywhere}
+.puce img{height:44px;border-radius:8px;cursor:pointer}
+.vignette{display:block;padding:0;border-radius:14px;overflow:hidden;background:none;margin:6px 0}
+.vignette img{display:block;max-width:min(100%,340px);max-height:340px}
+#visionneuse{width:96%;max-width:1000px;height:90%;padding:12px}
+#visionneuse[open]{display:flex;flex-direction:column;gap:8px}
+#v_cadre{flex:1;overflow:auto;text-align:center}
+#v_img{max-width:none;width:100%}
+#appel{text-align:center}#appel .logo{width:90px;height:90px}#a_texte{color:var(--doux);min-height:3em}
+#bot label{display:block;margin-top:10px}#bot_ok{width:100%;margin-top:14px}
+#reglages input:not([type]),#reglages input[type=password]{max-width:55%}
 #f{margin:8px auto 14px;width:calc(100% - 24px);max-width:780px;background:var(--carte);border:1px solid var(--trait);border-radius:28px;padding:10px}
 #q{width:100%;border:0;outline:0;resize:none;background:transparent;padding:4px 8px}
-#f .bas{gap:8px;justify-content:flex-end}
+#f .bas{gap:6px;justify-content:flex-end;flex-wrap:wrap}#f .bas button{padding:8px 13px}
 #env{background:var(--bleu);color:var(--fond)}
 dialog{background:var(--carte);color:var(--texte);border:1px solid var(--trait);border-radius:26px;width:min(420px,94%);max-height:90%;padding:20px}
 dialog::backdrop{background:#0009}
@@ -50,11 +72,14 @@ dialog::backdrop{background:#0009}
 iframe{flex:1;border:0;background:#fff}
 @media(max-width:700px){aside{position:fixed;inset:0 auto 0 0;z-index:2;display:none;width:85%}aside.ouvert{display:flex;box-shadow:0 0 0 100vw #0008}#menu{display:block}#apercu{position:fixed;inset:0;width:100%;z-index:3}}
 </style></head><body>
-<aside id="cote"><h1>Max</h1><small>Récents</small><div id="liste"></div><small id="qui"></small><button id="compte">Créer un compte ou se connecter</button>
+<aside id="cote"><h1>Max</h1><input id="cherche" type="search" placeholder="Chercher une discussion" aria-label="Chercher une discussion"><div id="liste"></div>
+<div class="export"><small>Exporter :</small><button data-export="txt">TXT</button><button data-export="html">HTML</button><button data-export="zip">ZIP</button></div>
+<button id="b_bot">🤖 Créer un bot Discord IA</button><small id="qui"></small><button id="compte">Créer un compte ou se connecter</button>
 <div class="bas"><button class="rond" id="ouvrirR" aria-label="Paramètres">⚙</button><button class="rond fort" id="neuf" aria-label="Nouvelle discussion">✎</button></div></aside>
-<main><header><button class="rond" id="menu" aria-label="Menu">☰</button><span id="titre">Max</span><button id="voix" aria-pressed="false">Voix coupée</button></header>
+<main><header><button class="rond" id="menu" aria-label="Menu">☰</button><span id="titre">Max</span><button class="rond" id="b_appel" aria-label="Appeler Max">📞</button><button class="rond" id="voix" aria-pressed="false" aria-label="Lire les réponses à voix haute">🔇</button></header>
+<button id="jauge" type="button" title="Actualiser"><span class="rail"><span id="j_barre"></span></span><span id="j_texte">Limite d’IA…</span></button>
 <div id="fil" aria-live="polite"></div>
-<form id="f"><textarea id="q" rows="2" aria-label="Ta question" placeholder="Demander à Max"></textarea><div class="bas"><button type="button" id="micro">Dicter</button><button id="env">Envoyer</button></div></form></main>
+<form id="f"><div id="joints"></div><textarea id="q" rows="2" aria-label="Ta question" placeholder="Demander à Max"></textarea><div class="bas"><input type="file" id="fichier" multiple hidden><button type="button" id="b_joindre">📎 Joindre</button><button type="button" id="b_image" aria-pressed="false">🎨 Image</button><button type="button" id="micro">🎤 Dicter</button><button id="env">Envoyer</button></div></form></main>
 <section id="apercu" hidden><button id="fermer">Fermer l’aperçu</button><iframe id="cadre" sandbox="allow-scripts" title="Aperçu"></iframe></section>
 <div id="info" role="status"></div>
 <dialog id="choix"><strong>Sur quoi porte cette discussion ?</strong><form method="dialog" style="display:block;padding:0">
@@ -68,141 +93,716 @@ iframe{flex:1;border:0;background:#fff}
 <label>Voix<select id="r_voix"></select></label>
 <label>Vitesse de la voix<input type="range" id="r_vitesse" min="0.7" max="1.5" step="0.1"></label>
 <label>Consignes personnelles<textarea id="r_perso" rows="3"></textarea></label>
+<p><strong>Clé API Gemini</strong><small>Facultative. Elle reste sur cet appareil. À créer sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Ne la partage jamais.</small></p>
+<label>Clé<input type="password" id="g_cle" autocomplete="off"></label>
+<label>Modèle<input id="g_modele" list="modeles"></label>
+<label>Modèle d’images<input id="g_modeleImage" list="modeles"></label>
+<datalist id="modeles"><option value="gemini-3.8-flash"><option value="gemini-3.5-flash-lite"><option value="gemini-3.1-flash-image"></datalist>
+<div class="outils"><button type="button" id="g_test">Tester la clé</button><button type="button" id="g_oublier">Effacer la clé</button></div><small id="g_etat"></small>
 <button id="r_ok" class="fort">Enregistrer</button></dialog>
+<dialog id="visionneuse" aria-label="Lecteur d’images"><div class="outils"><button id="v_moins" aria-label="Réduire">−</button><span id="v_zoom">100 %</span><button id="v_plus" aria-label="Agrandir">+</button><button id="v_dl">Télécharger</button><button id="v_ameliorer">✨ Améliorer</button><button id="v_fermer">Fermer</button></div><div id="v_cadre"><img id="v_img" alt="Image en grand"></div></dialog>
+<dialog id="appel" aria-label="Appel avec Max"><h2>Appel avec Max</h2><p id="a_etat" role="status"></p><p id="a_texte"></p><div class="outils" style="justify-content:center"><button id="a_couper">Couper la parole / reprendre</button><button id="a_fin" class="stop">📵 Raccrocher</button></div></dialog>
+<dialog id="bot"><strong>Bot Discord avec IA</strong><small>Max crée le projet en zip. Les clés se créent chez Discord et Google (étapes dans LISEZMOI.txt).</small>
+<label>Nom du bot<input id="bot_nom" placeholder="MonBot"></label>
+<label>Langage<select id="bot_langage"><option value="py">Python</option><option value="js">JavaScript</option></select></label>
+<label>Personnalité<textarea id="bot_perso" rows="3" placeholder="Ex. : un chef cuisinier qui donne des astuces"></textarea></label>
+<button type="button" id="bot_ok" class="fort">📦 Télécharger le zip</button><button type="button" data-fermer>Annuler</button></dialog>
 <template id="logo"><svg class="logo" viewBox="8 8 84 84" aria-hidden="true"><path fill="#8fc2ff" d="M50.0 47.0 L49.4 45.3 L49.0 43.6 L48.6 41.9 L48.3 40.3 L48.2 38.6 L48.1 37.0 L48.1 35.4 L48.1 33.9 L48.3 32.3 L48.6 30.8 L48.9 29.3 L49.4 27.9 L49.9 26.5 L50.5 25.2 L51.2 23.9 L52.0 22.6 L52.9 21.4 L53.9 20.3 L54.9 19.2 L56.1 18.2 L57.3 17.2 L58.6 16.3 L60.0 15.5 L61.5 14.8 L63.0 14.1 L64.6 13.5 L66.4 13.0 L68.2 12.6 L70.0 12.2 L72.0 12.0 L72.0 12.0 L71.0 13.0 L70.1 14.1 L69.3 15.1 L68.5 16.2 L67.7 17.3 L67.0 18.4 L66.4 19.6 L65.7 20.7 L65.1 21.9 L64.5 23.1 L63.9 24.3 L63.4 25.5 L62.8 26.7 L62.3 27.9 L61.8 29.1 L61.2 30.4 L60.6 31.6 L60.0 32.8 L59.4 34.0 L58.8 35.3 L58.2 36.5 L57.5 37.7 L56.7 38.9 L55.9 40.1 L55.1 41.3 L54.2 42.5 L53.3 43.6 L52.2 44.8 L51.2 45.9 L50.0 47.0Z"/><path fill="#6aa8ff" d="M52.9 49.1 L54.3 48.0 L55.8 47.1 L57.2 46.2 L58.7 45.4 L60.2 44.7 L61.7 44.1 L63.3 43.7 L64.8 43.3 L66.3 42.9 L67.8 42.7 L69.3 42.6 L70.8 42.6 L72.3 42.7 L73.8 42.8 L75.2 43.1 L76.7 43.5 L78.1 44.0 L79.5 44.5 L80.8 45.2 L82.1 45.9 L83.4 46.8 L84.7 47.8 L85.9 48.8 L87.0 50.0 L88.2 51.3 L89.2 52.7 L90.2 54.1 L91.2 55.7 L92.1 57.4 L92.9 59.2 L92.9 59.2 L91.7 58.6 L90.4 58.0 L89.1 57.6 L87.9 57.1 L86.6 56.8 L85.3 56.4 L84.0 56.1 L82.7 55.9 L81.4 55.7 L80.1 55.5 L78.8 55.3 L77.5 55.2 L76.1 55.0 L74.8 54.9 L73.5 54.7 L72.1 54.6 L70.8 54.4 L69.5 54.2 L68.1 54.0 L66.7 53.8 L65.4 53.6 L64.0 53.3 L62.6 53.0 L61.3 52.6 L59.9 52.2 L58.5 51.7 L57.1 51.1 L55.7 50.5 L54.3 49.8 L52.9 49.1Z"/><path fill="#4a8dfa" d="M51.8 52.4 L53.2 53.5 L54.6 54.6 L55.9 55.7 L57.1 56.9 L58.2 58.1 L59.2 59.4 L60.1 60.6 L61.0 62.0 L61.7 63.3 L62.4 64.7 L63.0 66.1 L63.5 67.5 L63.9 69.0 L64.2 70.4 L64.3 71.9 L64.4 73.3 L64.4 74.8 L64.3 76.3 L64.1 77.8 L63.8 79.3 L63.4 80.8 L62.8 82.3 L62.2 83.8 L61.4 85.2 L60.6 86.7 L59.6 88.1 L58.5 89.5 L57.3 90.9 L56.0 92.3 L54.5 93.7 L54.5 93.7 L54.7 92.3 L54.8 90.9 L54.9 89.6 L54.9 88.2 L54.9 86.9 L54.8 85.6 L54.7 84.2 L54.5 82.9 L54.3 81.6 L54.1 80.3 L53.8 79.0 L53.6 77.7 L53.3 76.4 L53.0 75.1 L52.8 73.8 L52.5 72.5 L52.2 71.2 L52.0 69.8 L51.7 68.5 L51.5 67.1 L51.4 65.7 L51.2 64.3 L51.1 62.9 L51.0 61.5 L51.0 60.1 L51.0 58.6 L51.1 57.1 L51.3 55.6 L51.5 54.0 L51.8 52.4Z"/><path fill="#3d7cf0" d="M48.2 52.4 L47.7 54.1 L47.1 55.8 L46.4 57.3 L45.6 58.8 L44.8 60.3 L43.9 61.6 L43.0 62.9 L42.0 64.1 L41.0 65.3 L39.9 66.3 L38.7 67.3 L37.5 68.2 L36.3 69.0 L35.0 69.8 L33.6 70.4 L32.3 70.9 L30.8 71.4 L29.4 71.8 L27.9 72.0 L26.4 72.2 L24.8 72.2 L23.3 72.2 L21.7 72.0 L20.0 71.8 L18.4 71.4 L16.7 70.9 L15.0 70.3 L13.3 69.6 L11.6 68.8 L9.9 67.8 L9.9 67.8 L11.2 67.6 L12.6 67.3 L13.9 66.9 L15.2 66.5 L16.4 66.0 L17.7 65.5 L18.9 65.0 L20.1 64.4 L21.3 63.9 L22.4 63.2 L23.6 62.6 L24.7 62.0 L25.9 61.3 L27.1 60.6 L28.2 60.0 L29.4 59.3 L30.6 58.7 L31.8 58.0 L33.0 57.4 L34.2 56.7 L35.5 56.1 L36.7 55.6 L38.0 55.0 L39.4 54.5 L40.7 54.1 L42.2 53.6 L43.6 53.2 L45.1 52.9 L46.6 52.6 L48.2 52.4Z"/><path fill="#79b6ff" d="M47.1 49.1 L45.4 49.1 L43.6 49.0 L41.9 48.8 L40.2 48.6 L38.6 48.2 L37.1 47.8 L35.5 47.3 L34.1 46.8 L32.7 46.1 L31.3 45.4 L30.0 44.6 L28.8 43.8 L27.6 42.8 L26.6 41.8 L25.5 40.7 L24.6 39.6 L23.7 38.4 L22.9 37.1 L22.2 35.8 L21.6 34.4 L21.1 32.9 L20.6 31.4 L20.3 29.8 L20.0 28.2 L19.9 26.5 L19.8 24.8 L19.9 23.0 L20.0 21.2 L20.3 19.3 L20.7 17.3 L20.7 17.3 L21.3 18.6 L22.0 19.7 L22.8 20.9 L23.6 22.0 L24.4 23.0 L25.2 24.1 L26.1 25.0 L27.0 26.0 L27.9 26.9 L28.9 27.9 L29.8 28.8 L30.8 29.7 L31.8 30.6 L32.8 31.5 L33.8 32.4 L34.8 33.3 L35.8 34.2 L36.8 35.1 L37.7 36.1 L38.7 37.1 L39.7 38.1 L40.6 39.1 L41.5 40.2 L42.4 41.3 L43.3 42.5 L44.1 43.7 L44.9 44.9 L45.7 46.2 L46.5 47.6 L47.1 49.1Z"/></svg></template>
 <script src="https://js.puter.com/v2/"></script>
 <script>
+// ---------- Fichiers : ZIP sans bibliothèque ----------
+const TABLE=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc32=o=>{let c=~0;for(const b of o)c=TABLE[(c^b)&255]^(c>>>8);return~c>>>0};
+function creerZip(fichiers){
+  const enc=new TextEncoder(),parts=[],central=[];let pos=0;
+  const entete=(taille,champs)=>{const v=new DataView(new ArrayBuffer(taille));for(const[p,n,x]of champs)n===2?v.setUint16(p,x,true):v.setUint32(p,x,true);return new Uint8Array(v.buffer)};
+  const d=new Date(),heure=d.getHours()<<11|d.getMinutes()<<5,jour=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+  for(const f of fichiers){
+    const nom=enc.encode(f.nom),data=typeof f.texte==="string"?enc.encode(f.texte):f.texte,crc=crc32(data),t=data.length;
+    const local=entete(30,[[0,4,0x04034b50],[4,2,20],[6,2,0x800],[10,2,heure],[12,2,jour],[14,4,crc],[18,4,t],[22,4,t],[26,2,nom.length]]);
+    central.push(entete(46,[[0,4,0x02014b50],[4,2,20],[6,2,20],[8,2,0x800],[12,2,heure],[14,2,jour],[16,4,crc],[20,4,t],[24,4,t],[28,2,nom.length],[42,4,pos]]),nom);
+    parts.push(local,nom,data);pos+=30+nom.length+t;
+  }
+  const taille=central.reduce((s,x)=>s+x.length,0);
+  const fin=entete(22,[[0,4,0x06054b50],[8,2,fichiers.length],[10,2,fichiers.length],[12,4,taille],[16,4,pos]]);
+  return new Blob([...parts,...central,fin],{type:"application/zip"});
+}
+async function lireZip(blob){
+  const o=new Uint8Array(await blob.arrayBuffer()),v=new DataView(o.buffer),dec=new TextDecoder();
+  let e=o.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("zip illisible");
+  let p=v.getUint32(e+16,true);const sortie=[];let total=0;
+  for(let i=0;i<v.getUint16(e+10,true)&&sortie.length<40;i++){
+    const methode=v.getUint16(p+10,true),comp=v.getUint32(p+20,true),brut=v.getUint32(p+24,true),ln=v.getUint16(p+28,true),local=v.getUint32(p+42,true);
+    const nom=dec.decode(o.subarray(p+46,p+46+ln));
+    p+=46+ln+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+    if(nom.endsWith("/")||/(^|\/)(node_modules|\.git|__MACOSX)\//.test(nom)||/(^|\/)\.env$/.test(nom))continue;
+    if(brut>200000||total>400000){sortie.push({nom,texte:"(trop gros, non lu)"});continue}
+    const debut=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true);
+    let data=o.subarray(debut,debut+comp);
+    if(methode===8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    else if(methode!==0)continue;
+    total+=data.length;
+    sortie.push({nom,texte:data.includes(0)?"(fichier binaire, non lu)":dec.decode(data)});
+  }
+  return sortie;
+}
+function telecharger(nom,contenu,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(contenu instanceof Blob?contenu:new Blob([contenu],{type:type||"text/plain;charset=utf-8"}));
+  a.download=nom;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+
+// ---------- Projet de bot Discord avec IA ----------
+function projetBot({nom,perso,langage,modele}){
+  const consigne=JSON.stringify(perso||"Tu es un bot Discord sympa. Réponds en français, brièvement.");
+  const commun=[
+    {nom:".env.example",texte:"# Copie ce fichier en .env puis colle tes clés. Ne partage jamais .env !\nDISCORD_TOKEN=\nGEMINI_API_KEY=\nGEMINI_MODEL="+modele+"\n"},
+    {nom:".gitignore",texte:".env\nnode_modules/\n__pycache__/\n"}
+  ];
+  const lisezmoi=(installer,lancer)=>"BOT DISCORD : "+nom+"\n\n1) Token Discord : https://discord.com/developers/applications\n   New Application > Bot > Reset Token > copie le token.\n2) Inviter le bot : OAuth2 > URL Generator > coche « bot », puis\n   « View Channels », « Send Messages », « Read Message History ». Ouvre l’adresse générée.\n3) Clé Gemini : https://aistudio.google.com/apikey > Create API key.\n4) Copie .env.example en .env et colle les deux clés.\n5) Installer : "+installer+"\n6) Lancer   : "+lancer+"\n\nDans Discord, mentionne le bot : @"+nom+" salut !\n\nUne clé qui a fuité doit être supprimée et recréée tout de suite.\n";
+  if(langage==="js")return[
+    {nom:"bot.js",texte:`const { Client, GatewayIntentBits } = require("discord.js");
+require("dotenv").config();
+
+const CONSIGNE = ${consigne};
+const MODELE = process.env.GEMINI_MODEL || "${modele}";
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
+});
+
+async function demander(question) {
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + MODELE + ":generateContent";
+  const reponse = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: CONSIGNE }] },
+      contents: [{ role: "user", parts: [{ text: question }] }],
+    }),
+  });
+  if (!reponse.ok) throw new Error("Gemini " + reponse.status + " : " + (await reponse.text()));
+  const donnees = await reponse.json();
+  const parties = donnees.candidates?.[0]?.content?.parts || [];
+  return parties.filter((p) => !p.thought).map((p) => p.text || "").join("") || "Je n'ai pas de réponse.";
+}
+
+client.on("messageCreate", async (message) => {
+  if (message.author.bot || !message.mentions.users.has(client.user.id)) return;
+  const question = message.content.replace(/<@!?\\d+>/g, "").trim() || "Bonjour";
+  try {
+    await message.channel.sendTyping();
+    const texte = await demander(question);
+    for (let i = 0; i < texte.length; i += 1900) {
+      await message.reply({ content: texte.slice(i, i + 1900), allowedMentions: { parse: [], repliedUser: true } });
+    }
+  } catch (erreur) {
+    console.error(erreur);
+    await message.reply("Oups, l'IA n'a pas répondu.");
+  }
+});
+
+client.once("clientReady", () => console.log("Connecté : " + client.user.tag));
+client.login(process.env.DISCORD_TOKEN);
+`},
+    {nom:"package.json",texte:JSON.stringify({name:"bot-discord-ia",version:"1.0.0",main:"bot.js",scripts:{start:"node bot.js"},dependencies:{"discord.js":"^14.22.0",dotenv:"^16.4.0"}},null,2)+"\n"},
+    ...commun,{nom:"LISEZMOI.txt",texte:lisezmoi("npm install   (Node.js 20 ou plus)","npm start")}];
+  return[
+    {nom:"bot.py",texte:`import os
+
+import aiohttp
+import discord
+from dotenv import load_dotenv
+
+load_dotenv()
+CONSIGNE = ${consigne}
+MODELE = os.getenv("GEMINI_MODEL", "${modele}")
+
+client = discord.Client(intents=discord.Intents.default())
+
+
+async def demander(question):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODELE}:generateContent"
+    corps = {
+        "system_instruction": {"parts": [{"text": CONSIGNE}]},
+        "contents": [{"role": "user", "parts": [{"text": question}]}],
+    }
+    entetes = {"x-goog-api-key": os.environ["GEMINI_API_KEY"]}
+    async with aiohttp.ClientSession() as session:
+        async with session.post(url, json=corps, headers=entetes) as reponse:
+            reponse.raise_for_status()
+            donnees = await reponse.json()
+    parties = donnees["candidates"][0]["content"]["parts"]
+    texte = "".join(p.get("text", "") for p in parties if not p.get("thought"))
+    return texte or "Je n'ai pas de réponse."
+
+
+@client.event
+async def on_ready():
+    print(f"Connecté : {client.user}")
+
+
+@client.event
+async def on_message(message):
+    if message.author.bot or client.user not in message.mentions:
+        return
+    question = message.content.replace(f"<@{client.user.id}>", "").strip() or "Bonjour"
+    try:
+        async with message.channel.typing():
+            texte = await demander(question)
+        for i in range(0, len(texte), 1900):
+            await message.reply(texte[i:i + 1900], allowed_mentions=discord.AllowedMentions.none())
+    except Exception as erreur:
+        print(erreur)
+        await message.reply("Oups, l'IA n'a pas répondu.")
+
+
+client.run(os.environ["DISCORD_TOKEN"])
+`},
+    {nom:"requirements.txt",texte:"discord.py>=2.4\npython-dotenv>=1.0\n"},
+    ...commun,{nom:"LISEZMOI.txt",texte:lisezmoi("pip install -r requirements.txt","python bot.py")}];
+}
 const $=i=>document.getElementById(i);
 const F="```";
+const GEMINI="https://generativelanguage.googleapis.com/v1beta/";
 let R={theme:"",taille:"14px",niveau:"Pour débuter",insultes:false,noir:false,voix:"",vitesse:"1",perso:""};
+// La clé Gemini reste sur cet appareil : jamais synchronisée.
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let G={cle:"",modele:"gemini-3.8-flash",modeleImage:"gemini-3.1-flash-image",...lire("max:gemini",{})};
+R={...R,...lire("max:reglages",{})};
+
+let index=[],cur=null,msgs=[],occupe=false,parle=false,arret=null,joints=[],modeImage=false,appel=null;
+const connecte=()=>!!window.puter&&puter.auth.isSignedIn();
+function el(t,x,c){const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+function bouton(x,f,c){const b=el("button",x,c);b.type="button";b.onclick=f;return b}
+let minuteur;
+function dire(t){$("info").textContent=t;clearTimeout(minuteur);minuteur=setTimeout(()=>$("info").textContent="",6000)}
+
+// ---------- Stockage ----------
+const magasin={
+  get:async k=>connecte()?puter.kv.get(k):lire(k,null),
+  set:async(k,v)=>{if(connecte())return puter.kv.set(k,v);if(!ecrire(k,v))throw new Error("stockage plein")},
+  del:async k=>{if(connecte())return puter.kv.del(k);try{localStorage.removeItem(k)}catch(e){}}
+};
+// Les images sont trop grosses pour la clé-valeur : IndexedDB + fichiers Puter.
+const memImages=new Map();
+function base(mode,f){
+  return new Promise((ok,non)=>{
+    const o=indexedDB.open("max",1);
+    o.onupgradeneeded=()=>o.result.createObjectStore("images");
+    o.onerror=()=>non(o.error);
+    o.onsuccess=()=>{const t=o.result.transaction("images",mode),r=f(t.objectStore("images"));t.oncomplete=()=>{ok(r.result);o.result.close()};t.onerror=()=>non(t.error)};
+  });
+}
+const chemin=id=>"max-images/"+id;
+const idNeuf=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function garderImage(src){
+  const id=idNeuf();memImages.set(id,src);
+  try{await base("readwrite",s=>s.put(src,id))}catch(e){}
+  if(connecte()&&src.startsWith("data:"))try{await puter.fs.write(chemin(id),await(await fetch(src)).blob(),{createMissingParents:true})}catch(e){}
+  return id;
+}
+async function lireImage(id){
+  if(memImages.has(id))return memImages.get(id);
+  let src="";
+  try{src=await base("readonly",s=>s.get(id))||""}catch(e){}
+  if(!src&&connecte())try{src=await enDataURL(await puter.fs.read(chemin(id)))}catch(e){}
+  if(src)memImages.set(id,src);
+  return src;
+}
+async function oublierImage(id){
+  memImages.delete(id);
+  try{await base("readwrite",s=>s.delete(id))}catch(e){}
+  if(connecte())try{await puter.fs.delete(chemin(id))}catch(e){}
+}
+const enDataURL=blob=>new Promise((ok,non)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=non;r.readAsDataURL(blob)});
+async function reduire(fichier){
+  const brut=await enDataURL(fichier);
+  const img=new Image();img.src=brut;await img.decode();
+  const k=Math.min(1,1536/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL(fichier.type==="image/png"?"image/png":"image/jpeg",.9);
+}
+
+// ---------- Réglages ----------
 const champs=()=>Object.keys(R).forEach(k=>{const c=$("r_"+k);c.type==="checkbox"?c.checked=R[k]:c.value=R[k]});
 function appliquer(){document.documentElement.dataset.theme=R.theme;document.body.style.setProperty("--taille",R.taille)}
 function voixDispo(){const s=$("r_voix");s.textContent="";s.append(new Option("Par défaut",""));(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.startsWith("fr")).forEach(v=>s.append(new Option(v.name,v.name)));s.value=R.voix}
 const caractere=()=>" Explications : "+R.niveau+"."+(R.insultes?" L’utilisateur a activé ton caractère : parle cru, jure et charrie-le gentiment, sans jamais viser l’origine, la religion, le genre, l’orientation, le handicap ou le physique.":"")+(R.noir?" L’humour noir est activé : blagues sombres permises, sans haine envers un groupe.":"")+((R.insultes||R.noir)?" Redeviens sérieux et doux si la personne va mal.":"")+(R.perso?" Consignes : "+R.perso:"");
-let index=[],cur=null,msgs=[],occupe=false,parle=false;
-const connecte=()=>!!window.puter&&puter.auth.isSignedIn();
-function el(t,x,c){const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
-function bouton(x,f){const b=el("button",x);b.type="button";b.onclick=f;return b}
+const consigne=theme=>"Tu es Max, assistant de programmation. Thème : "+theme+". Réponds en français, à une personne qui débute. Si la demande est floue ou si c’est un gros travail, pose d’abord tes questions (3 au maximum) et attends les réponses avant d’agir. Tu peux créer des fichiers téléchargeables (txt, html, py, js, etc.) : mets chacun dans un bloc de code dont la première ligne est "+F+"fichier:chemin/nom.ext . L’application ajoute alors un bouton de téléchargement, et un bouton ZIP s’il y en a plusieurs : ne dis jamais que tu ne peux pas créer de fichier ou de zip. Ne mets pas de triple accent grave à l’intérieur d’un fichier. Donne du code complet. Signale ce dont tu n’es pas sûr."+(appel?" Vous êtes au téléphone : réponds en quelques phrases courtes, sans liste.":"")+caractere();
+
+// ---------- Jauge de limite ----------
+async function jauge(){
+  const t=$("j_texte"),b=$("j_barre"),boite=$("jauge");
+  const gem=G.cle?" · discussion via ta clé Gemini":"";
+  boite.classList.remove("bas-niveau");
+  if(!connecte()){t.textContent=G.cle?"Clé Gemini active : Google n’indique pas le quota restant":"Connecte-toi pour voir ta limite d’IA";b.style.width="0";return}
+  try{
+    const{allowanceInfo:a}=await puter.auth.getMonthlyUsage();
+    const reste=Math.max(0,a.remaining),p=a.monthUsageAllowance?Math.min(100,reste/a.monthUsageAllowance*100):0;
+    const dollars=x=>(x/1e8).toFixed(2).replace(".",",")+" $";
+    b.style.width=p+"%";t.textContent="Limite Puter : il reste "+Math.round(p)+" % ("+dollars(reste)+" sur "+dollars(a.monthUsageAllowance)+" ce mois)"+gem;
+    if(p<15)boite.classList.add("bas-niveau");
+  }catch(e){t.textContent="Limite indisponible pour le moment"+gem;b.style.width="0"}
+}
+
+// ---------- Affichage ----------
+const EXT={html:"html",css:"css",javascript:"js",js:"js",python:"py",py:"py",java:"java",json:"json",yaml:"yml",yml:"yml",xml:"xml",txt:"txt",text:"txt",bash:"sh",sh:"sh",markdown:"md",md:"md"};
+function decouper(texte){
+  const parts=[],re=/```([^\n`]*)\n([\s\S]*?)(?:\n?```|$)/g;let fin=0,m;
+  while((m=re.exec(texte))){
+    parts.push({texte:texte.slice(fin,m.index)});
+    const tete=m[1].trim(),f=/^fichier\s*:\s*(.+)$/i.exec(tete);
+    parts.push({code:m[2],lang:tete.toLowerCase(),nom:f?f[1].trim().replace(/\\/g,"/").split("/").filter(x=>x&&x!=="..").join("/"):""});
+    fin=re.lastIndex;
+  }
+  parts.push({texte:texte.slice(fin)});
+  return parts;
+}
 function rendre(boite,texte){
   boite.textContent="";
-  texte.split(F).forEach((part,i)=>{
-    if(!(i%2)){if(part.trim())boite.append(el("p",part.trim()));return}
-    const n=part.indexOf("\n"),lang=part.slice(0,n).trim().toLowerCase(),code=part.slice(n+1);
+  const fichiers=[];let n=0;
+  for(const p of decouper(texte)){
+    if(p.code===undefined){if(p.texte.trim())boite.append(el("p",p.texte.trim()));continue}
     const o=el("div","","outils");
-    const c=bouton("Copier",()=>navigator.clipboard.writeText(code).then(()=>c.textContent="Copié"));
-    o.append(c);
-    if(lang==="html")o.append(bouton("Voir la page",()=>{$("cadre").srcdoc=code;$("apercu").hidden=false}));
-    boite.append(el("pre",code),o);
-  });
+    const ext=p.nom?p.nom.split(".").pop().toLowerCase():EXT[p.lang]||"txt";
+    const nom=p.nom||"code-"+(++n)+"."+ext;
+    fichiers.push({nom,texte:p.code});
+    const c=bouton("Copier",()=>navigator.clipboard.writeText(p.code).then(()=>c.textContent="Copié"));
+    o.append(c,bouton("Télécharger "+nom.split("/").pop(),()=>telecharger(nom.split("/").pop(),p.code)));
+    if(ext==="html")o.append(bouton("Voir la page",()=>{$("cadre").srcdoc=p.code;$("apercu").hidden=false}));
+    if(p.nom)boite.append(el("small","📄 "+p.nom));
+    boite.append(el("pre",p.code),o);
+  }
+  if(fichiers.length>1)boite.append(bouton("📦 Tout télécharger en ZIP",()=>telecharger("max-projet.zip",creerZip(fichiers)),"fort"));
+}
+function vignette(id){
+  const b=bouton("",null,"vignette"),img=el("img");img.alt="Image";b.append(img);
+  lireImage(id).then(src=>{if(src){img.src=src;b.onclick=()=>voirImage(src,id)}else b.textContent="Image introuvable sur cet appareil"});
+  return b;
 }
 function bulle(m){
   const d=el("div","","msg"+(m.role==="user"?" moi":""));
-  rendre(d,m.content);$("fil").append(d);$("fil").scrollTop=1e9;return d;
+  const corps=el("div");rendre(corps,m.content);d.append(corps);
+  (m.fichiers||[]).forEach(f=>d.append(el("small","📎 "+f.nom)));
+  (m.images||[]).forEach(id=>d.append(vignette(id)));
+  $("fil").append(d);$("fil").scrollTop=1e9;return corps;
+}
+function redessinerFil(){$("fil").textContent="";msgs.forEach(bulle);boutonRegenerer()}
+function boutonRegenerer(){
+  $("fil").querySelector(".regen")?.remove();
+  if(!occupe&&msgs.at(-1)?.role==="assistant"&&msgs.length>1){
+    const d=el("div","","msg outils regen");d.append(bouton("↻ Régénérer",regenerer));$("fil").append(d);$("fil").scrollTop=1e9;
+  }
 }
 function dessiner(){
   $("liste").textContent="";
+  const cherche=$("cherche").value.trim().toLowerCase();
   for(const d of index){
-    const b=bouton(d.titre,()=>ouvrir(d));
-    b.append(el("br"),el("small",d.theme));
-    if(cur&&cur.id===d.id)b.className="actif";
-    $("liste").append(b);
+    if(cherche&&!(d.titre+" "+d.theme).toLowerCase().includes(cherche))continue;
+    const ligne=el("div","","ligne"+(cur&&cur.id===d.id?" actif":""));
+    const b=bouton(d.titre,()=>ouvrir(d),"nom");b.append(el("small",d.theme));
+    const r=bouton("✏️",()=>renommer(d),"mini"),s=bouton("🗑",()=>supprimer(d),"mini");
+    r.setAttribute("aria-label","Renommer "+d.titre);s.setAttribute("aria-label","Supprimer "+d.titre);
+    ligne.append(b,r,s);$("liste").append(ligne);
   }
   $("titre").textContent=cur?cur.titre:"Bienvenue";
 }
+
+// ---------- Discussions ----------
+async function charger(d){return(await Promise.all(Array.from({length:d.n},(_,i)=>magasin.get("max:m:"+d.id+":"+i)))).filter(Boolean)}
 async function ouvrir(d){
   if(occupe)return;
   occupe=true;
   try{
-    let lus=cur&&cur.id===d.id&&!connecte()?msgs:[];
-    if(connecte())lus=await Promise.all(Array.from({length:d.n},(_,i)=>puter.kv.get("max:m:"+d.id+":"+i)));
-    cur=d;msgs=lus.filter(Boolean);$("fil").textContent="";msgs.forEach(bulle);
+    msgs=await charger(d);cur=d;occupe=false;redessinerFil();
     $("cote").classList.remove("ouvert");dessiner();
   }catch(e){dire("Impossible de charger la discussion.")}
   occupe=false;
 }
-async function synchro(){
-  if(!connecte()||occupe)return;
-  const u=await puter.auth.getUser();
-  $("qui").textContent="Connecté : "+u.username;$("compte").textContent="Se déconnecter";
-  index=await puter.kv.get("max:index")||[];
-  R={...R,...await puter.kv.get("max:reglages")};appliquer();
+async function majIndex(f){
+  index=f(await magasin.get("max:index")||[]);
+  await magasin.set("max:index",index);
+}
+async function sauver(d){
+  for(let i=d.n;i<msgs.length;i++)await magasin.set("max:m:"+d.id+":"+i,msgs[i]);
+  d.n=msgs.length;
+  await majIndex(l=>[d,...l.filter(x=>x.id!==d.id)]);
+}
+async function supprimer(d){
+  if(occupe||!confirm("Supprimer « "+d.titre+" » ? C’est définitif."))return;
+  occupe=true;
+  try{
+    for(const m of await charger(d))for(const id of m.images||[])await oublierImage(id);
+    for(let i=0;i<d.n;i++)await magasin.del("max:m:"+d.id+":"+i);
+    await majIndex(l=>l.filter(x=>x.id!==d.id));
+    if(cur&&cur.id===d.id){cur=null;msgs=[];accueil()}
+    dire("Discussion supprimée.");
+  }catch(e){dire("Suppression impossible.")}
+  occupe=false;dessiner();
+}
+async function renommer(d){
+  if(occupe)return;
+  const t=prompt("Nouveau nom :",d.titre)?.trim();
+  if(!t)return;
+  d.titre=t.slice(0,60);
+  if(cur&&cur.id===d.id)cur.titre=d.titre;
+  try{if(d.n)await majIndex(l=>l.map(x=>x.id===d.id?{...x,titre:d.titre}:x))}catch(e){dire("Nom non sauvegardé.")}
   dessiner();
+}
+async function synchro(){
+  if(occupe)return;
+  if(connecte()){
+    const u=await puter.auth.getUser();
+    $("qui").textContent="Connecté : "+u.username;$("compte").textContent="Se déconnecter";
+    R={...R,...await puter.kv.get("max:reglages")};appliquer();
+  }
+  index=await magasin.get("max:index")||[];
+  dessiner();jauge();
   const d=cur&&index.find(x=>x.id===cur.id);
   if(d&&d.n!==msgs.length)await ouvrir(d);
 }
-async function sauver(d){
-  if(!connecte())return;
-  for(let i=d.n;i<msgs.length;i++)await puter.kv.set("max:m:"+d.id+":"+i,msgs[i]);
-  d.n=msgs.length;
-  const distant=await puter.kv.get("max:index")||[];
-  index=[d,...distant.filter(x=>x.id!==d.id)];
-  await puter.kv.set("max:index",index);
-}
-$("compte").onclick=async()=>{
-  if(!window.puter){dire("Aperçu : la connexion marchera une fois la page en ligne.");return}
-  if(connecte()){puter.auth.signOut();location.reload();return}
-  try{await puter.auth.signIn();index=[];cur=null;msgs=[];accueil();await synchro()}catch(e){dire("Connexion annulée ou impossible.")}
-};
-$("neuf").onclick=()=>{if(!occupe){$("choix").returnValue="";$("choix").showModal()}};
 function creer(theme){
   cur={id:Date.now().toString(36),titre:"Nouvelle discussion",theme,n:0};
   msgs=[];index.unshift(cur);$("fil").textContent="";$("cote").classList.remove("ouvert");
   bulle({role:"assistant",content:"Thème : "+theme+". Décris-moi ce que tu veux."});dessiner();
 }
-$("choix").onclose=()=>{if($("choix").returnValue)creer($("choix").returnValue)};
-function dire(t){$("info").textContent=t;setTimeout(()=>$("info").textContent="",4000)}
 function accueil(){
   const d=el("div","","msg accueil");d.append($("logo").content.cloneNode(true),el("h2","Qu’est-ce qu’on construit ?"));
   ["Plugin Minecraft","Bot Discord","Page HTML","Question simple"].forEach(t=>d.append(bouton(t,()=>{if(!occupe){creer(t);$("q").focus()}})));
   $("fil").textContent="";$("fil").append(d);
 }
+
+// ---------- IA ----------
+async function erreurGemini(r){
+  let detail="";try{detail=(await r.json()).error.message}catch(e){}
+  return new Error("Gemini "+r.status+(r.status===429?" : quota atteint":r.status===400||r.status===403?" : vérifie ta clé":"")+(detail?" ("+detail.slice(0,160)+")":""));
+}
+async function geminiParties(m,images){
+  let texte=m.content;
+  for(const f of m.fichiers||[])texte+="\n\n--- Fichier joint : "+f.nom+" ---\n"+f.texte;
+  const parts=[{text:texte}];
+  for(const id of images){
+    const src=await lireImage(id),x=/^data:([^;]+);base64,(.*)$/s.exec(src);
+    if(x)parts.push({inline_data:{mime_type:x[1],data:x[2]}});
+  }
+  return parts;
+}
+async function discuterGemini(theme,signal,recu){
+  const contents=[];
+  for(let i=0;i<msgs.length;i++)contents.push({role:msgs[i].role==="user"?"user":"model",parts:await geminiParties(msgs[i],i===msgs.length-1?imagesDuTour():[])});
+  const r=await fetch(GEMINI+"models/"+encodeURIComponent(G.modele)+":streamGenerateContent?alt=sse",{method:"POST",signal,headers:{"Content-Type":"application/json","x-goog-api-key":G.cle},body:JSON.stringify({system_instruction:{parts:[{text:consigne(theme)}]},contents})});
+  if(!r.ok)throw await erreurGemini(r);
+  const lecteur=r.body.pipeThrough(new TextDecoderStream()).getReader();let reste="";
+  const ligne=l=>{if(l.startsWith("data:"))for(const p of JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts||[])if(p.text&&!p.thought)recu(p.text)};
+  for(;;){
+    const{value,done}=await lecteur.read();
+    if(done)break;
+    const lignes=(reste+value).split("\n");reste=lignes.pop();lignes.forEach(ligne);
+  }
+  ligne(reste);
+}
+async function discuterPuter(theme,signal,recu){
+  const envoi=[{role:"system",content:consigne(theme)}];
+  for(let i=0;i<msgs.length;i++){
+    const m=msgs[i];let texte=m.content;
+    for(const f of m.fichiers||[])texte+="\n\n--- Fichier joint : "+f.nom+" ---\n"+f.texte;
+    const images=i===msgs.length-1?imagesDuTour():[];
+    if(images.length){
+      const contenu=[];
+      for(const id of images)contenu.push({type:"file",puter_path:(await puter.fs.stat(chemin(id))).path});
+      contenu.push({type:"text",text:texte});envoi.push({role:m.role,content:contenu});
+    }else envoi.push({role:m.role,content:texte});
+  }
+  const flux=await puter.ai.chat(envoi,{stream:true,signal});
+  for await(const p of flux){
+    if(signal.aborted)break;
+    if(p?.type==="error")throw new Error(p.message);
+    if(p?.type!=="reasoning")recu(p?.text||"");
+  }
+}
+const sansAccent=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+// Renvoie "creer", "modifier" ou "" selon la phrase.
+function demandeImage(q,aJoint,aAvant){
+  if(modeImage)return aJoint?"modifier":"creer";
+  const t=sansAccent(q),image="(image|photo|dessin|logo|illustration|affiche|avatar|icone)";
+  const retouche=/\b(ameliore[rsz]?|modifie[rsz]?|retouche[rsz]?|change[rsz]?|transforme[rsz]?|regenere[rsz]?|ajoute[rsz]?|enleve[rsz]?|supprime[rsz]?|remplace[rsz]?|colorise[rsz]?|rends)\b/;
+  if(/\b(code|script|fichier|html|plugin|bot|fonction)\b/.test(t))return"";
+  if(retouche.test(t)&&(aJoint||(aAvant&&new RegExp("\\b"+image+"\\b").test(t))))return"modifier";
+  if(new RegExp("\\b(genere|cree|dessine|fais|fabrique|imagine)[rsz]?\\b.{0,30}\\b"+image+"\\b").test(t)||/^\s*dessine/.test(t))return aJoint?"modifier":"creer";
+  return"";
+}
+const dernieresImages=()=>[...msgs].reverse().find(m=>m.images?.length)?.images||[];
+// Images à montrer à l'IA : celles du message, ou la dernière si la question parle d'une image.
+function imagesDuTour(){const m=msgs.at(-1);return m.images||(/image|photo|dessin|logo/.test(sansAccent(m.content))?dernieresImages():[])}
+function abandon(signal){return new Promise((_,non)=>signal.addEventListener("abort",()=>non(new DOMException("stop","AbortError"))))}
+async function imageGemini(prompt,sources,signal){
+  const parts=[{text:prompt}];
+  for(const src of sources){const x=/^data:([^;]+);base64,(.*)$/s.exec(src);if(x)parts.push({inline_data:{mime_type:x[1],data:x[2]}})}
+  const r=await fetch(GEMINI+"models/"+encodeURIComponent(G.modeleImage)+":generateContent",{method:"POST",signal,headers:{"Content-Type":"application/json","x-goog-api-key":G.cle},body:JSON.stringify({contents:[{role:"user",parts}]})});
+  if(!r.ok)throw await erreurGemini(r);
+  for(const p of(await r.json()).candidates?.[0]?.content?.parts||[]){
+    const d=p.inlineData||p.inline_data;
+    if(d&&!p.thought)return"data:"+(d.mimeType||d.mime_type)+";base64,"+d.data;
+  }
+  throw new Error("Gemini n’a pas renvoyé d’image.");
+}
+async function fabriquerImage(prompt,ids,signal){
+  const sources=[];for(const id of ids){const s=await lireImage(id);if(s)sources.push(s)}
+  if(G.cle)try{return await imageGemini(prompt,sources,signal)}catch(e){
+    if(e.name==="AbortError"||!connecte())throw e;
+    dire("Image impossible avec ta clé Gemini, j’utilise Puter.");
+  }
+  if(!connecte())throw new Error("Connecte-toi à Puter ou ajoute une clé Gemini pour les images.");
+  const options={model:"gemini-3.1-flash-image"};
+  if(sources.length)options.input_images=sources;
+  const img=await Promise.race([puter.ai.txt2img(prompt,options),abandon(signal)]);
+  try{return await enDataURL(await(await fetch(img.src)).blob())}catch(e){return img.src}
+}
+
+// ---------- Envoi ----------
+function etat(actif){
+  occupe=actif;$("env").textContent=actif?"■ Stop":"Envoyer";$("env").classList.toggle("stop",actif);
+  if(actif)$("fil").querySelector(".regen")?.remove();
+}
+async function repondre(d){
+  const derniere=msgs.at(-1),q=derniere.content;
+  const avant=dernieresImages(),genre=demandeImage(q,!!derniere.images?.length,!!avant.length);
+  const boite=bulle({role:"assistant",content:genre?"Max prépare l’image…":"Max réfléchit…"});
+  arret=new AbortController();const signal=arret.signal;
+  let rep="",images;
+  try{
+    if(genre){
+      const sources=genre==="modifier"?(derniere.images?.length?derniere.images:avant.slice(0,1)):[];
+      const src=await fabriquerImage(q,sources,signal);
+      images=[await garderImage(src)];
+      rep=genre==="modifier"?"Voici la nouvelle version de ton image.":"Voici ton image.";
+      rendre(boite,rep);boite.parentNode.append(vignette(images[0]));
+    }else{
+      const recu=t=>{rep+=t;rendre(boite,rep);$("fil").scrollTop=1e9};
+      if(G.cle)await discuterGemini(d.theme,signal,recu);
+      else if(connecte())await discuterPuter(d.theme,signal,recu);
+      else throw new Error("Connecte-toi (menu) ou ajoute une clé Gemini dans les paramètres.");
+      if(!rep&&!signal.aborted)throw new Error("Réponse vide.");
+    }
+  }catch(err){
+    if(err.name!=="AbortError"&&!signal.aborted){
+      rendre(boite,"La réponse a échoué : "+(err.message||err.error?.message||"vérifie ta connexion et ton quota."));
+      return null;
+    }
+  }
+  if(signal.aborted){rep+=(rep?"\n\n":"")+"(Réponse arrêtée.)";rendre(boite,rep)}
+  const m={role:"assistant",content:rep};if(images)m.images=images;
+  msgs.push(m);
+  try{await sauver(d)}catch(err){boite.append(el("small","Réponse non sauvegardée."))}
+  return m;
+}
+async function envoyer(){
+  const q=$("q").value.trim()||(joints.length?"Regarde ce que je t’envoie.":"");
+  if(!q||occupe)return null;
+  if(!G.cle&&!connecte()){dire("Connecte-toi (menu ☰) ou ajoute une clé Gemini dans les paramètres ⚙.");return null}
+  if(!cur)creer("Question simple");
+  const d=cur,brouillon=$("q").value,garde=joints;
+  etat(true);$("q").value="";joints=[];dessinerJoints();
+  if(!msgs.length){$("fil").textContent="";d.titre=q.slice(0,40)}
+  const m={role:"user",content:q};
+  const fichiers=garde.filter(j=>!j.src).map(j=>({nom:j.nom,texte:j.texte}));
+  if(fichiers.length)m.fichiers=fichiers;
+  const imgs=[];for(const j of garde)if(j.src)imgs.push(await garderImage(j.src));
+  if(imgs.length)m.images=imgs;
+  msgs.push(m);bulle(m);
+  const r=await repondre(d);
+  if(!r){msgs.pop();$("q").value=brouillon;joints=garde;dessinerJoints()}
+  etat(false);modeImage=false;majModeImage();dessiner();boutonRegenerer();jauge();
+  return r;
+}
+async function regenerer(){
+  if(occupe||msgs.at(-1)?.role!=="assistant")return;
+  const d=cur,ancien=msgs.pop();
+  etat(true);redessinerFil();
+  d.n=Math.min(d.n,msgs.length);
+  const r=await repondre(d);
+  if(!r){msgs.push(ancien);d.n=msgs.length}
+  else for(const id of ancien.images||[])await oublierImage(id);
+  etat(false);if(!r)redessinerFil();else boutonRegenerer();dessiner();jauge();
+}
+
+// ---------- Pièces jointes ----------
+async function joindre(liste){
+  for(const f of liste){
+    try{
+      if(/^image\/(png|jpeg|webp|gif)$/.test(f.type))joints.push({nom:f.name||"image",src:await reduire(f)});
+      else if(/\.zip$/i.test(f.name)){
+        for(const x of await lireZip(f))joints.push({nom:f.name+"/"+x.nom,texte:x.texte.slice(0,20000)});
+      }else{
+        if(f.size>2e6){dire(f.name+" est trop gros.");continue}
+        const t=await f.text();
+        if(t.includes("\0")){dire(f.name+" : type non pris en charge (images, texte, code, zip).");continue}
+        joints.push({nom:f.name,texte:t.slice(0,60000)});
+      }
+    }catch(e){dire("Impossible de lire "+f.name+".")}
+  }
+  let total=0;
+  joints=joints.filter(j=>j.src||(total+=j.texte.length)<=100000);
+  if(total>100000)dire("Trop de texte joint : une partie a été laissée de côté.");
+  dessinerJoints();
+}
+function dessinerJoints(){
+  $("joints").textContent="";
+  joints.forEach((j,i)=>{
+    const c=el("span","","puce");
+    if(j.src){const img=el("img");img.src=j.src;img.alt=j.nom;img.onclick=()=>voirImage(j.src);c.append(img)}
+    else c.append(el("span","📎 "+j.nom));
+    const x=bouton("✕",()=>{joints.splice(i,1);dessinerJoints()},"mini");x.setAttribute("aria-label","Retirer "+j.nom);
+    c.append(x);$("joints").append(c);
+  });
+}
+
+// ---------- Lecteur d’images ----------
+let zoom=1,vueImage=null;
+function zoomer(z){zoom=Math.min(6,Math.max(.25,z));$("v_img").style.width=zoom*100+"%";$("v_zoom").textContent=Math.round(zoom*100)+" %"}
+function voirImage(src,id){vueImage={src,id};$("v_img").src=src;zoomer(1);$("visionneuse").showModal()}
+function ameliorer(){
+  joints=[{nom:"image à améliorer",src:vueImage.src}];dessinerJoints();
+  $("visionneuse").close();$("q").value="Améliore cette image";$("q").focus();
+}
+
+// ---------- Voix et appel ----------
+function lireVoix(texte,fin){
+  if(!window.speechSynthesis){fin?.();return}
+  speechSynthesis.cancel();
+  const propre=decouper(texte).map(p=>p.code===undefined?p.texte:" J’ai mis le code à l’écran. ").join(" ").replace(/[*#_`]/g,"");
+  const v=new SpeechSynthesisUtterance(propre);v.lang="fr-FR";v.rate=+R.vitesse;
+  v.voice=speechSynthesis.getVoices().find(x=>x.name===R.voix)||null;
+  if(fin)v.onend=v.onerror=fin;
+  speechSynthesis.speak(v);
+}
+const Reco=window.SpeechRecognition||window.webkitSpeechRecognition;
+function statut(t){$("a_etat").textContent=t}
+function ecouter(){
+  const a=appel;if(!a||a.coupe)return;
+  const r=a.reco=new Reco();r.lang="fr-FR";r.interimResults=true;
+  let final="";
+  r.onresult=e=>{let t="";for(const x of e.results){t+=x[0].transcript;if(x.isFinal)final=t}$("a_texte").textContent=t};
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){a.coupe=true;statut("Micro refusé : autorise-le dans le navigateur.")}};
+  r.onend=async()=>{
+    if(appel!==a||a.reco!==r||a.coupe)return;
+    if(!final.trim()){a.attente=setTimeout(ecouter,400);return}
+    statut("Max réfléchit…");$("q").value=final;
+    const rep=await envoyer();
+    if(appel!==a)return;
+    if(!rep){a.coupe=true;statut("Ça n’a pas marché. Raccroche et regarde le message à l’écran.");return}
+    statut("Max parle…");$("a_texte").textContent="";
+    lireVoix(rep.content,()=>{if(appel===a){statut("Je t’écoute…");ecouter()}});
+  };
+  statut("Je t’écoute…");
+  try{r.start()}catch(e){a.attente=setTimeout(ecouter,500)}
+}
+function appeler(){
+  if(!Reco){dire("L’appel vocal demande Chrome, Edge ou Safari.");return}
+  if(!G.cle&&!connecte()){dire("Connecte-toi ou ajoute une clé Gemini avant d’appeler.");return}
+  appel={coupe:false};$("a_texte").textContent="";$("appel").showModal();ecouter();
+}
+function raccrocher(){
+  const a=appel;appel=null;
+  if(a){clearTimeout(a.attente);a.reco?.abort();if(occupe)arret?.abort()}
+  window.speechSynthesis?.cancel();
+  if($("appel").open)$("appel").close();
+}
+
+// ---------- Export ----------
+function exporter(type){
+  if(!msgs.length){dire("Cette discussion est vide.");return}
+  const qui=m=>m.role==="user"?"Moi":"Max",nom=(cur.titre.replace(/[^\p{L}\p{N} _-]/gu,"").trim()||"discussion");
+  const texte=msgs.map(m=>qui(m)+" :\n"+m.content).join("\n\n");
+  const ech=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const html="<!doctype html><meta charset=\"utf-8\"><title>"+ech(cur.titre)+"</title><body style=\"font-family:sans-serif;max-width:760px;margin:auto;padding:16px\"><h1>"+ech(cur.titre)+"</h1>"+msgs.map(m=>"<h3>"+qui(m)+"</h3><pre style=\"white-space:pre-wrap\">"+ech(m.content)+"</pre>").join("");
+  if(type==="txt")telecharger(nom+".txt",texte);
+  else if(type==="html")telecharger(nom+".html",html,"text/html");
+  else telecharger(nom+".zip",creerZip([{nom:nom+".txt",texte},{nom:nom+".html",texte:html}]));
+}
+
+// ---------- Boutons ----------
+function majModeImage(){$("b_image").setAttribute("aria-pressed",modeImage)}
 $("f").onsubmit=async e=>{
   e.preventDefault();
-  const q=$("q").value.trim();
-  if(!q||occupe)return;
-  if(!cur)creer("Question simple");
-  if(window.puter&&!connecte()){dire("Connecte-toi d’abord avec le bouton dans le menu.");return}
-  occupe=true;$("env").disabled=true;$("q").value="";
-  const d=cur;
-  if(!msgs.length){$("fil").textContent="";d.titre=q.slice(0,40)}
-  msgs.push({role:"user",content:q});bulle(msgs.at(-1));
-  const boite=bulle({role:"assistant",content:"Max réfléchit…"});
-  let rep="";
-  try{
-    if(window.puter){
-      const systeme={role:"system",content:"Tu es Max, assistant de programmation. Thème : "+d.theme+". Réponds en français, à une personne qui débute. Donne du code complet, fichier par fichier, dans des blocs de code avec le langage. Pour un gros projet, propose d’abord la liste des fichiers. Signale ce dont tu n’es pas sûr."+caractere()};
-      const flux=await puter.ai.chat([systeme,...msgs],{stream:true});
-      for await(const m of flux){rep+=m?.text||"";rendre(boite,rep);$("fil").scrollTop=1e9}
-    }else{
-      rep="Ceci est un aperçu, voici à quoi ressemblera une réponse.\n"+F+"html\n<h1 style=\"color:#1f5fe0;font-family:sans-serif\">Bonjour, je suis Max</h1>\n"+F;
-      rendre(boite,rep);
-    }
-    msgs.push({role:"assistant",content:rep});
-    if(parle){speechSynthesis.cancel();const v=new SpeechSynthesisUtterance(rep.split(F).filter((_,i)=>!(i%2)).join(" "));v.lang="fr-FR";v.rate=+R.vitesse;v.voice=speechSynthesis.getVoices().find(x=>x.name===R.voix)||null;speechSynthesis.speak(v)}
-    try{await sauver(d)}catch(err){boite.append(el("small","Réponse non sauvegardée."))}
-  }catch(err){
-    msgs.pop();$("q").value=q;
-    rendre(boite,"La réponse a échoué. Vérifie ta connexion et le quota de ton compte Puter.");
-  }
-  occupe=false;$("env").disabled=false;dessiner();
+  if(occupe){arret?.abort();return}
+  const r=await envoyer();
+  if(r&&parle&&!appel)lireVoix(r.content);
 };
+$("q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){e.preventDefault();if(!occupe)$("f").requestSubmit()}};
+$("q").onpaste=e=>{const f=[...e.clipboardData.files];if(f.length){e.preventDefault();joindre(f)}};
+$("b_joindre").onclick=()=>$("fichier").click();
+$("fichier").onchange=e=>{joindre([...e.target.files]).then(()=>e.target.value="")};
+$("b_image").onclick=()=>{modeImage=!modeImage;majModeImage();if(modeImage)dire("Mode image : décris ce que tu veux dessiner.")};
+$("cherche").oninput=dessiner;
+$("compte").onclick=async()=>{
+  if(!window.puter){dire("Puter n’est pas chargé : la connexion marche une fois la page en ligne.");return}
+  if(connecte()){puter.auth.signOut();location.reload();return}
+  try{await puter.auth.signIn();index=[];cur=null;msgs=[];accueil();await synchro()}catch(e){dire("Connexion annulée ou impossible.")}
+};
+$("neuf").onclick=()=>{if(!occupe){$("choix").returnValue="";$("choix").showModal()}};
+$("choix").onclose=()=>{if($("choix").returnValue)creer($("choix").returnValue)};
 $("voix").onclick=()=>{
   parle=!parle;if(!parle)window.speechSynthesis?.cancel();
-  $("voix").textContent=parle?"Voix activée":"Voix coupée";$("voix").setAttribute("aria-pressed",parle);
+  $("voix").textContent=parle?"🔊":"🔇";$("voix").setAttribute("aria-pressed",parle);
+};
+$("b_appel").onclick=appeler;
+$("a_fin").onclick=raccrocher;
+$("appel").onclose=()=>{if(appel)raccrocher()};
+$("a_couper").onclick=()=>{
+  if(!appel)return;
+  if(occupe)arret?.abort();
+  else if(window.speechSynthesis?.speaking)speechSynthesis.cancel();
+  else if(appel.coupe){appel.coupe=false;ecouter()}
 };
 $("micro").onclick=()=>{
-  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R){dire("La dictée n’est pas disponible dans ce navigateur.");return}
-  const r=new R();r.lang="fr-FR";
+  if(!Reco){dire("La dictée n’est pas disponible dans ce navigateur.");return}
+  const r=new Reco();r.lang="fr-FR";
   r.onresult=e=>{$("q").value+=e.results[0][0].transcript};
   r.onerror=()=>dire("Le micro n’a pas fonctionné.");
   r.start();
 };
 $("menu").onclick=()=>$("cote").classList.toggle("ouvert");
 $("fermer").onclick=()=>$("apercu").hidden=true;
-$("ouvrirR").onclick=()=>{voixDispo();champs();$("reglages").showModal()};
-$("r_ok").onclick=async()=>{Object.keys(R).forEach(k=>{const c=$("r_"+k);R[k]=c.type==="checkbox"?c.checked:c.value});appliquer();$("reglages").close();if(connecte())try{await puter.kv.set("max:reglages",R)}catch(e){dire("Paramètres non sauvegardés.")}};
+$("v_plus").onclick=()=>zoomer(zoom*1.25);
+$("v_moins").onclick=()=>zoomer(zoom/1.25);
+$("v_fermer").onclick=()=>$("visionneuse").close();
+$("v_ameliorer").onclick=ameliorer;
+$("v_dl").onclick=()=>{const a=el("a");a.href=vueImage.src;a.download="image-max."+(/^data:image\/(\w+)/.exec(vueImage.src)?.[1]||"png");a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
+$("jauge").onclick=jauge;
+$("ouvrirR").onclick=()=>{voixDispo();champs();$("g_cle").value=G.cle;$("g_modele").value=G.modele;$("g_modeleImage").value=G.modeleImage;$("g_etat").textContent="";$("reglages").showModal()};
+$("g_test").onclick=async()=>{
+  const cle=$("g_cle").value.trim();
+  if(!cle){$("g_etat").textContent="Colle d’abord ta clé.";return}
+  $("g_etat").textContent="Vérification…";
+  try{
+    const r=await fetch(GEMINI+"models?pageSize=200",{headers:{"x-goog-api-key":cle}});
+    if(!r.ok)throw await erreurGemini(r);
+    const noms=(await r.json()).models.filter(m=>m.supportedGenerationMethods?.includes("generateContent")).map(m=>m.name.replace("models/",""));
+    $("modeles").textContent="";noms.forEach(n=>$("modeles").append(new Option(n)));
+    $("g_etat").textContent="Clé valide ✔ ("+noms.length+" modèles disponibles)";
+  }catch(e){$("g_etat").textContent=e.message}
+};
+$("g_oublier").onclick=()=>{G.cle="";$("g_cle").value="";ecrire("max:gemini",G);$("g_etat").textContent="Clé effacée de cet appareil.";jauge()};
+$("r_ok").onclick=async()=>{
+  Object.keys(R).forEach(k=>{const c=$("r_"+k);R[k]=c.type==="checkbox"?c.checked:c.value});
+  G={cle:$("g_cle").value.trim(),modele:$("g_modele").value.trim()||"gemini-3.8-flash",modeleImage:$("g_modeleImage").value.trim()||"gemini-3.1-flash-image"};
+  ecrire("max:gemini",G);ecrire("max:reglages",R);appliquer();$("reglages").close();jauge();
+  if(connecte())try{await puter.kv.set("max:reglages",R)}catch(e){dire("Paramètres non sauvegardés.")}
+};
+document.querySelectorAll("[data-export]").forEach(b=>b.onclick=()=>exporter(b.dataset.export));
+$("b_bot").onclick=()=>{$("cote").classList.remove("ouvert");$("bot").showModal()};
+$("bot_ok").onclick=()=>{
+  const fichiers=projetBot({nom:$("bot_nom").value.trim()||"MonBot",perso:$("bot_perso").value.trim(),langage:$("bot_langage").value,modele:G.modele});
+  telecharger("bot-discord-ia.zip",creerZip(fichiers));$("bot").close();dire("Zip créé : ouvre LISEZMOI.txt pour la suite.");
+};
+document.querySelectorAll("[data-fermer]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 window.addEventListener("focus",()=>synchro().catch(()=>{}));
-accueil();
+appliquer();accueil();
 synchro().catch(()=>{});
 </script></body></html>
